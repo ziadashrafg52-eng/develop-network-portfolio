@@ -89,7 +89,7 @@ nav a{text-decoration:none;color:var(--muted)}nav a:hover{color:var(--fg)}
 .dk img{width:100%;height:100%;object-fit:cover;display:block}
 .dk .dt{position:absolute;left:0;right:0;bottom:0;padding:40px 14px 14px;background:linear-gradient(transparent,rgba(0,0,0,.85));font-weight:800;font-size:15px;line-height:1.25}
 .dk .dt small{display:block;font-weight:600;font-size:12px;color:var(--accent)}
-@media (hover:hover){.deck:hover .dk{animation-play-state:paused}}
+
 @keyframes deck{
  0%{transform:translate(0,0) rotate(0) scale(1);z-index:5;opacity:1}
  14%{transform:translate(0,0) rotate(0) scale(1);z-index:5}
@@ -638,7 +638,7 @@ addEventListener('resize',fitStages);fitStages();
  sc.addEventListener('touchstart',e=>st(e.touches[0].clientX),{passive:true});sc.addEventListener('touchmove',e=>mv(e.touches[0].clientX),{passive:true});sc.addEventListener('touchend',en);sc.addEventListener('touchcancel',en);
  sc.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true);
  function f(now){const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(vis&&!down){v*=Math.pow(.04,dt);a+=(hover?0:auto)*dt+v*dt}
+  if(vis&&!down){v*=Math.pow(.04,dt);a+=(hover?auto*.5:auto)*dt+v*dt}
   if(vis)r.style.setProperty('--a',a+'deg');requestAnimationFrame(f)}
  requestAnimationFrame(f)})();
 // design ring: click to open
@@ -648,7 +648,7 @@ document.getElementById('rring').addEventListener('click',e=>{const c=e.target.c
  ts.forEach(t=>{const im=t.querySelector('img');const f=()=>{try{const c=document.createElement('canvas');c.width=c.height=4;const x=c.getContext('2d');x.drawImage(im,0,0,4,4);const d=x.getImageData(0,0,1,1).data;t.style.background=`rgb(${d[0]},${d[1]},${d[2]})`}catch(e){}};im.complete?f():im.addEventListener('load',f)});
  const still=matchMedia('(prefers-reduced-motion:reduce)').matches;let t0=performance.now(),pause=false;
  if(matchMedia('(hover:hover)').matches)document.querySelector('.obs').addEventListener('mouseenter',()=>pause=true);document.querySelector('.obs').addEventListener('mouseleave',()=>pause=false);
- let acc=0,last=t0;function frame(now){if(!pause&&!still)acc+=(now-last)/1000;last=now;
+ let acc=0,last=t0;function frame(now){acc+=(now-last)/1000*(pause?.5:1);last=now;
   ts.forEach((el,k)=>{const a=k/ts.length*Math.PI*2+acc*(Math.PI*2/40);const W=document.querySelector('.obs').offsetWidth;const x=Math.cos(a)*W*.4,y=Math.sin(a)*(W<700?150:130),z=Math.sin(a);
    el.style.transform=`translate(${x}px,${y}px) scale(${.75+z*.25})`;el.style.zIndex=z>0?60:10;el.style.opacity=.5+z*.5;el.style.filter=z>0?'none':'grayscale(.7)'});
   requestAnimationFrame(frame)}requestAnimationFrame(frame)})();
